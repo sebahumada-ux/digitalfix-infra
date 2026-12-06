@@ -75,7 +75,7 @@ Configuracion de topicos:
 - 3 particiones.
 - Factor de replicacion 3.
 - Minimo de replicas sincronizadas: 2.
-- Retencion de 7 dias.
+- Retención: órdenes 30 días; analítica 7 días; DLT 14 días.
 - Topicos principales y Dead Letter Topics.
 
 ## 6. Preparacion del backend
@@ -222,3 +222,7 @@ Controlar periodicamente el presupuesto de AWS Academy.
 ### EFT: activar auditoría de Notify y lectura de DLQ (solo tras pruebas locales)
 
 Desde la carpeta padre, después de iniciar Kafka y RabbitMQ y verificar sus redes, agregar `-f digitalfix-infra/aws/notify-kafka.override.yml` al comando existente de Compose para RabbitMQ/Notify (como último archivo), y reconstruir `notify`. La auditoría utiliza un grupo Kafka independiente. La lectura de DLQ registra y confirma los mensajes; activarla solo cuando se haya aprobado esa política de conservación y registro. No borrar volúmenes.
+
+## Cierre EFT — 6 de diciembre de 2026
+
+Validado el 6 de diciembre de 2026: nuevo laboratorio AWS Academy, EC2 t3.large con 40 GiB gp3, 18 contenedores, NLB TCP 80 hacia BFF 8081, VPC Link V2, HTTP API con JWT y frontend HTTPS. CORS con origen * se mantiene temporalmente en laboratorio; restringirlo en producción. Se verificaron 30 órdenes, Kafka/RabbitMQ, DLT, registro DLQ y recuperación de 186/186 réplicas después de detener y recuperar el broker 1. No se probó una escritura durante la caída. Los nodos comparten una EC2.

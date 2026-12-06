@@ -346,7 +346,7 @@ Los cuatro tópicos utilizan los siguientes parámetros:
 - **Particiones:** 3.
 - **Factor de replicación:** 3.
 - **Réplicas mínimas sincronizadas:** 2.
-- **Retención:** 7 días.
+- **Retención:** órdenes 30 días; analítica 7 días; DLT 14 días.
 - **Política de limpieza:** `delete`.
 
 La configuración se encuentra en:
@@ -583,37 +583,37 @@ Los siguientes comandos se ejecutan desde el directorio padre que contiene los r
 ### Iniciar Kafka
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml up -d
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml up -d
 ```
 
 ### Inicializar tópicos
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
 ```
 
 ### Iniciar Kafka Admin y Analytics
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
 ```
 
 ### Verificar contenedores
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps ps
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps ps
 ```
 
 ### Consultar logs
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-admin kafka-analytics
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-admin kafka-analytics
 ```
 
 ### Detener servicios
 
 ```powershell
-docker compose --project-directory . -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps stop
+docker compose -f ./digitalfix-infra/kafka/docker-compose.yml --profile apps stop
 ```
 
 El comando `stop` detiene los servicios sin eliminar los volúmenes persistentes de Kafka.
@@ -798,3 +798,7 @@ docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d
 ```
 
 Retención por flujo: órdenes 30 días, analítica 7 días y DLT 14 días; todos inicialmente con 3 particiones, RF 3, min ISR 2 y política delete. El script aplica la política también a tópicos existentes: revisar el efecto de cualquier reducción de retención antes de ejecutarlo en producción. No usar `down -v` para actualizar.
+
+## Cierre EFT — 6 de diciembre de 2026
+
+Validado el 6 de diciembre de 2026 en un nuevo laboratorio AWS Academy: EC2 t3.large, 40 GiB gp3, 18 contenedores, tres brokers y tres ZooKeepers, dos nodos RabbitMQ, siete microservicios, NLB interno TCP 80 hacia BFF 8081, VPC Link V2, HTTP API con JWT y frontend HTTPS. Se verificaron 30 órdenes en el dashboard, producción y consumo Kafka y RabbitMQ, DLT y registro DLQ, y recuperación del broker 1 (62/62 particiones disponibles y 186/186 réplicas sincronizadas tras recuperarlo). CORS se mantuvo temporalmente con origen * para el laboratorio; restringirlo al origen autorizado en producción. La disponibilidad de particiones durante la caída fue observada; no se ensayó una escritura durante esa caída. Todos los nodos corren en una sola EC2, por lo que no hay tolerancia a la pérdida de la instancia.
