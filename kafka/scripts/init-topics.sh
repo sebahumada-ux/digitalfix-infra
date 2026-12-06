@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -45,6 +44,9 @@ crear() {
             --config "cleanup.policy=delete" \
             --config "min.insync.replicas=2"; then
 
+            kafka-configs --bootstrap-server "$BOOTSTRAP" --entity-type topics \
+                --entity-name "$nombre" --alter \
+                --add-config "retention.ms=$retencion,cleanup.policy=delete,min.insync.replicas=2"
             echo "[OK] Tópico disponible: $nombre"
             return 0
         fi
@@ -63,15 +65,15 @@ echo " DIGITALFIX - KAFKA EV3"
 echo "===================================="
 
 # Tópico principal de órdenes
-crear "digitalfix.ordenes.eventos" 604800000
+crear "digitalfix.ordenes.eventos" 2592000000
 
 # Tópico principal de analítica
 crear "digitalfix.analitica.eventos" 604800000
 
 # Dead Letter Topics para mensajes fallidos
-crear "digitalfix.ordenes.eventos.DLT" 604800000
+crear "digitalfix.ordenes.eventos.DLT" 1209600000
 
-crear "digitalfix.analitica.eventos.DLT" 604800000
+crear "digitalfix.analitica.eventos.DLT" 1209600000
 
 echo "[INIT] Verificando tópicos principales..."
 
@@ -90,7 +92,7 @@ echo "[OK] Configuración Kafka completada."
 echo "[OK] 2 tópicos principales + 2 DLT."
 echo "[OK] 3 particiones por tópico."
 echo "[OK] Factor de replicación: 3."
-echo "[OK] Retención: 7 días."
+echo "[OK] Retención: órdenes 30 días, analítica 7 días, DLT 14 días."
 echo "[OK] min.insync.replicas: 2."
 echo "===================================="
 

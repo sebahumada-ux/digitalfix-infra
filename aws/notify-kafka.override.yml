@@ -1,0 +1,13 @@
+services:
+  notify:
+    environment:
+      KAFKA_AUDIT_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka-1:9092,kafka-2:9092,kafka-3:9092"
+      RABBIT_DLQ_LOG_ENABLED: "true"
+    networks:
+      - digitalfix-network
+      - kafka-shared
+networks:
+  kafka-shared:
+    external: true
+    name: digitalfix-kafka-ev3_kafka-lab

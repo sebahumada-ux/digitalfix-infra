@@ -666,9 +666,9 @@ Completar las credenciales del archivo `.env`, el Wallet de Oracle y los dominio
 ### Iniciar Kafka
 
 ```bash
-sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml up -d
-sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
-sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
+sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml up -d
+sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
 ```
 
 Esperar que los brokers estén operativos antes de inicializar los tópicos.
@@ -785,3 +785,16 @@ La infraestructura de DigitalFix contempla:
 - Manejo de mensajes fallidos mediante DLQ y DLT.
 - Frontend Angular, Nginx y acceso HTTPS mediante Caddy.
 - Dashboard de monitoreo en tiempo real mediante SSE.
+
+### EFT: levantar Kafka desde una copia limpia
+
+Con `digitalfix-infra`, `ms-digitalfix-kafka-admin` y `ms-digitalfix-kafka-analytics` como carpetas hermanas, ejecutar desde su carpeta padre:
+
+```bash
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps --profile tools config --quiet
+docker compose -f digitalfix-infra/kafka/docker-compose.yml up -d
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build
+```
+
+Retención por flujo: órdenes 30 días, analítica 7 días y DLT 14 días; todos inicialmente con 3 particiones, RF 3, min ISR 2 y política delete. El script aplica la política también a tópicos existentes: revisar el efecto de cualquier reducción de retención antes de ejecutarlo en producción. No usar `down -v` para actualizar.

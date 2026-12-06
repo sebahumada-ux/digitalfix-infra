@@ -177,7 +177,7 @@ services:
     - /bin/bash
     - /scripts/init-topics.sh
     volumes:
-    - ./digitalfix-infra/kafka/scripts/init-topics.sh:/scripts/init-topics.sh:ro
+    - ./scripts/init-topics.sh:/scripts/init-topics.sh:ro
     depends_on:
     - kafka-1
     - kafka-2
@@ -191,7 +191,7 @@ services:
     profiles:
     - apps
     build:
-      context: ./ms-digitalfix-kafka-admin
+      context: ../../ms-digitalfix-kafka-admin
     restart: unless-stopped
     ports:
     - 127.0.0.1:8090:8090
@@ -209,7 +209,7 @@ services:
     profiles:
     - apps
     build:
-      context: ./ms-digitalfix-kafka-analytics
+      context: ../../ms-digitalfix-kafka-analytics
     restart: unless-stopped
     ports:
     - 127.0.0.1:8091:8091

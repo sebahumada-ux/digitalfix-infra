@@ -60,15 +60,15 @@ Los comandos siguientes deben ejecutarse desde ~/digitalfix.
 
 ## 5. Despliegue Kafka
 
-    sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml up -d
+    sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml up -d
 
 Esperar que los brokers esten operativos e inicializar los topicos:
 
-    sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+    sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
 
 Desplegar los microservicios Kafka:
 
-    sudo docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
+    sudo docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
 
 Configuracion de topicos:
 
@@ -219,3 +219,6 @@ pero no reemplaza un respaldo de los datos persistentes.
 
 Controlar periodicamente el presupuesto de AWS Academy.
 
+### EFT: activar auditoría de Notify y lectura de DLQ (solo tras pruebas locales)
+
+Desde la carpeta padre, después de iniciar Kafka y RabbitMQ y verificar sus redes, agregar `-f digitalfix-infra/aws/notify-kafka.override.yml` al comando existente de Compose para RabbitMQ/Notify (como último archivo), y reconstruir `notify`. La auditoría utiliza un grupo Kafka independiente. La lectura de DLQ registra y confirma los mensajes; activarla solo cuando se haya aprobado esa política de conservación y registro. No borrar volúmenes.
